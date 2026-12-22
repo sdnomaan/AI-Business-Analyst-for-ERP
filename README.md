@@ -48,11 +48,6 @@ python -m unittest discover -s examples -p "test_*.py"
 ```
 
 The example includes a local knowledge base with synthetic business definitions and an ERP onboarding workflow. It retrieves matching notes and passes them to a generator interface; the included deterministic stand-in and fake report function make no real model or database calls.
-
-## Resume version
-
-> Engineered and deployed a rules-first ERP AI analyst combining deterministic intent routing, entity resolution, curated business-definition lookup, guarded LLM fallback, and allowlisted read-only report execution. Implemented SQL safeguards, authorization checks, workflow state, and failure handling.
->
 > Separately prototyped a local RAG-style assistant for business definitions and ERP how-to questions for new office staff. It retrieves curated context and passes it to a generator interface; it is a portfolio prototype, not a production deployment.
 >
 > In a 50-question fixture-based offline evaluation with the LLM disabled, rules handled 32/50 questions; 37/50 matched expected outcomes, with 5 clarifications, 8 refusals, and none labeled `WRONG` by the evaluator.
