@@ -24,3 +24,4 @@ A separate, one-time 20-question paraphrase check recorded 14 `CORRECT` and 6 `R
 - Accuracy against live ERP source amounts.
 - Performance on an independent, blinded test set.
 - Usage or adoption by business owners. The first Supabase interaction rows were manual smoke tests.
+- The separate local RAG-style prototype; its sample knowledge base and deterministic generator are illustrative, not production evaluation.

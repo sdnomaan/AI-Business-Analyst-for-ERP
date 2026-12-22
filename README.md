@@ -5,13 +5,13 @@ A rules-first AI analyst for operational questions over ERP reporting data. This
 ## Engineering highlights
 
 - Deterministic intent routing, entity resolution, and clarification workflows.
-- Curated business definitions attached to reports in production; the separate portfolio demo illustrates RAG-style retrieval.
+- Curated business definitions attached to reports in production; a separate local RAG-style prototype answers glossary and ERP onboarding questions.
 - A guarded LLM fallback for questions that deterministic rules cannot confidently resolve.
 - Validated, allowlisted, read-only report execution; the model cannot write or execute SQL.
 - Authorization checks, workflow state, and explicit failure handling.
 - Owner-scoped Supabase interaction metadata for post-deployment route and outcome review.
 
-In production, business definitions are selected by the resolved capability or metric and attached to the report response. This is a curated lookup, not a deployed RAG or vector-search system. The synthetic example demonstrates a RAG-style retrieval pattern for portfolio purposes; it is not part of the production deployment.
+In production, business definitions are selected by the resolved capability or metric and attached to report responses. The public portfolio's separate local prototype retrieves synthetic business definitions and ERP workflow guidance for new office staff, then passes that evidence to a generator interface. Its generator is a deterministic stand-in; the prototype is not deployed, does not call a live LLM, and does not use vector embeddings.
 
 ## Architecture
 
@@ -21,12 +21,12 @@ Owner question
     -> deterministic rules and capability registry
        -> high-confidence plan: validate and call an allowlisted read-only report
        -> uncertain plan: LLM routing fallback or clarification
-    -> retrieve the matching business definition
+    -> look up the matching curated business definition
     -> render report facts with the definition
     -> persist masked question and routing metadata for review
 ```
 
-The deployed service uses FastAPI, Supabase/PostgreSQL, and Render. The LLM only proposes a typed report intent and arguments; server-side validation and authorization happen before the database call. The public code sample in [`examples/guarded_router.py`](examples/guarded_router.py) is synthetic and demonstrates the retrieval/allowlist pattern, not the production backend.
+The deployed service uses FastAPI, Supabase/PostgreSQL, and Render. The LLM only proposes a typed report intent and arguments; server-side validation and authorization happen before the database call. The public code sample in [`examples/guarded_router.py`](examples/guarded_router.py) is synthetic and demonstrates both guarded report routing and a separate local retrieval-augmented Q&A prototype; it is not the production backend.
 
 ## Evaluation snapshot
 
@@ -47,12 +47,12 @@ python examples/guarded_router.py
 python -m unittest discover -s examples -p "test_*.py"
 ```
 
-The example injects a deterministic stand-in for the LLM classifier and a fake report function. It demonstrates glossary retrieval and allowlisted dispatch without making real model or database calls.
+The example includes a local knowledge base with synthetic business definitions and an ERP onboarding workflow. It retrieves matching notes and passes them to a generator interface; the included deterministic stand-in and fake report function make no real model or database calls.
 
 ## Resume version
 
 > Engineered and deployed a rules-first ERP AI analyst combining deterministic intent routing, entity resolution, curated business-definition lookup, guarded LLM fallback, and allowlisted read-only report execution. Implemented SQL safeguards, authorization checks, workflow state, and failure handling.
 >
-> Separately prototyped RAG-style business-definition retrieval in a sanitized demo; it is not deployed in the production service.
+> Separately prototyped a local RAG-style assistant for business definitions and ERP how-to questions for new office staff. It retrieves curated context and passes it to a generator interface; it is a portfolio prototype, not a production deployment.
 >
 > In a 50-question fixture-based offline evaluation with the LLM disabled, rules handled 32/50 questions; 37/50 matched expected outcomes, with 5 clarifications, 8 refusals, and none labeled `WRONG` by the evaluator.
