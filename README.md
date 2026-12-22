@@ -11,7 +11,7 @@ A rules-first AI analyst for operational questions over ERP reporting data. This
 - Authorization checks, workflow state, and explicit failure handling.
 - Owner-scoped Supabase interaction metadata for post-deployment route and outcome review.
 
-In production, business definitions are selected by the resolved capability or metric and attached to report responses. A separate RAG prototype uses embeddings and an LLM to answer glossary and ERP onboarding questions. The public code sample is a simplified, synthetic version that uses keyword matching and a stand-in generator.
+In production, curated business definitions are also selected by the resolved capability or metric and attached to report responses.
 
 ## Architecture
 
@@ -26,7 +26,18 @@ Owner question
     -> persist masked question and routing metadata for review
 ```
 
-The deployed service uses FastAPI, Supabase/PostgreSQL, and Render. The LLM only proposes a typed report intent and arguments; server-side validation and authorization happen before the database call. The public code sample in [`examples/guarded_router.py`](examples/guarded_router.py) is synthetic and demonstrates both guarded report routing and a separate local retrieval-augmented Q&A prototype; it is not the production backend.
+The diagram shows the report-question path. The deployed service uses FastAPI, Supabase/PostgreSQL, and Render. For report questions, the LLM only proposes a typed report intent and arguments; server-side validation and authorization happen before the database call.
+
+## Public code sample
+
+[`examples/guarded_router.py`](examples/guarded_router.py) is a simplified, synthetic example, not the production backend. It demonstrates guarded report routing and retrieval over sample business definitions and an ERP onboarding workflow. It uses keyword matching and a stand-in generator, with no embeddings, real LLM calls, or database.
+
+Requires Python 3.10 or later. No third-party packages, network access, or credentials are needed.
+
+```powershell
+python examples/guarded_router.py
+python -m unittest discover -s examples -p "test_*.py"
+```
 
 ## Evaluation snapshot
 
@@ -36,18 +47,4 @@ See [`evaluation/RESULTS.md`](evaluation/RESULTS.md) for counts and limitations:
 - 37/50 matched the evaluator's expected outcome; this is not verified answer accuracy.
 - A separate 20-question English/Roman Urdu paraphrase check recorded 14 `CORRECT` and 6 `REFUSED`, and exposed a renderer issue.
 
-The 50-question evaluation did not invoke the LLM, so it does not measure LLM fallback performance. The offline fixtures were not checked against live ERP amounts.
-
-## Run the sanitized example
-
-Requires Python 3.10 or later. No third-party packages, network access, credentials, or database are needed.
-
-```powershell
-python examples/guarded_router.py
-python -m unittest discover -s examples -p "test_*.py"
-```
-
-The example includes a local knowledge base with synthetic business definitions and an ERP onboarding workflow. It retrieves matching notes and passes them to a generator interface; the included deterministic stand-in and fake report function make no real model or database calls.
-> Separately prototyped a local RAG-style assistant for business definitions and ERP how-to questions for new office staff. It retrieves curated context and passes it to a generator interface; it is a portfolio prototype, not a production deployment.
->
-> In a 50-question fixture-based offline evaluation with the LLM disabled, rules handled 32/50 questions; 37/50 matched expected outcomes, with 5 clarifications, 8 refusals, and none labeled `WRONG` by the evaluator.
+The 50-question evaluation did not invoke the LLM, so it does not measure LLM fallback performance. The offline fixtures were not checked against live ERP amounts. RAG retrieval and answer quality have not been measured.
