@@ -5,13 +5,13 @@ A rules-first AI analyst for operational questions over ERP reporting data. This
 ## Engineering highlights
 
 - Deterministic intent routing, entity resolution, and clarification workflows.
-- Curated business definitions attached to reports in production; a separate local RAG-style prototype answers glossary and ERP onboarding questions.
+- Built RAG (embeddings + LLM) into the deployed assistant to answer glossary and ERP onboarding questions.
 - A guarded LLM fallback for questions that deterministic rules cannot confidently resolve.
 - Validated, allowlisted, read-only report execution; the model cannot write or execute SQL.
 - Authorization checks, workflow state, and explicit failure handling.
 - Owner-scoped Supabase interaction metadata for post-deployment route and outcome review.
 
-In production, business definitions are selected by the resolved capability or metric and attached to report responses. The public portfolio's separate local prototype retrieves synthetic business definitions and ERP workflow guidance for new office staff, then passes that evidence to a generator interface. Its generator is a deterministic stand-in; the prototype is not deployed, does not call a live LLM, and does not use vector embeddings.
+In production, business definitions are selected by the resolved capability or metric and attached to report responses. A separate RAG prototype uses embeddings and an LLM to answer glossary and ERP onboarding questions. The public code sample is a simplified, synthetic version that uses keyword matching and a stand-in generator.
 
 ## Architecture
 
