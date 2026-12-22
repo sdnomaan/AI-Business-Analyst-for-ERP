@@ -1,4 +1,4 @@
-"""Synthetic example of rules-first planning and allowlisted read-only execution."""
+"""Synthetic example of business-definition retrieval and guarded report execution."""
 
 from dataclasses import dataclass
 from typing import Callable, Literal, Mapping
@@ -12,6 +12,11 @@ ReportCall = Callable[[str, Arguments], object]
 READ_ONLY_REPORTS = {
     "collections": "read_collections",
     "rentals": "read_rentals",
+}
+
+BUSINESS_DEFINITIONS = {
+    "collections": "Collections are payments received and applied to invoices in a selected period.",
+    "rentals": "Active rentals are equipment agreements that are currently in progress.",
 }
 
 
@@ -32,13 +37,15 @@ def plan_question(question: str, classify_rules: Classifier, classify_llm: Class
 
 
 def execute_read_only(plan: Plan | None, call_report: ReportCall) -> object:
-    """Execute only high-confidence plans mapped to an allowlisted report."""
+    """Execute an allowlisted report and attach its retrieved business definition."""
     if plan is None or plan.confidence != "high":
         return {"status": "clarification_required"}
     rpc_name = READ_ONLY_REPORTS.get(plan.capability)
     if rpc_name is None:
         raise ValueError(f"Unsupported report capability: {plan.capability}")
-    return call_report(rpc_name, plan.arguments)
+    facts = call_report(rpc_name, plan.arguments)
+    definition = BUSINESS_DEFINITIONS.get(plan.capability)
+    return {"facts": facts, "business_definition": definition}
 
 
 def _rules(question: str) -> Plan | None:
